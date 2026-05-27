@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធចុះឈ្មោះសិក្ខាកាមខ្នាតតូច</title>
+    
+    <!-- Google Fonts: Kantumruy Pro for Modern Khmer Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS for Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', 'sans-serif'],
+                    },
+                    animation: {
+                        blob: "blob 7s infinite",
+                        'gradient-x': 'gradient-x 3s ease infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                            "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" }
+                        },
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f472b6; }
+        
+        body { line-height: 1.6; }
+        
+        /* Glassmorphism Input Styles */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #ec4899;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+        }
+        
+        /* Colorful Checkbox */
+        input[type="checkbox"] {
+            accent-color: #ec4899;
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased relative min-h-screen overflow-x-hidden selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- Animated Colorful Background Blobs -->
+    <div class="fixed inset-0 w-full h-full overflow-hidden -z-10 pointer-events-none bg-indigo-50">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-purple-400 rounded-full mix-blend-multiply filter blur-[80px] opacity-70 animate-blob"></div>
+        <div class="absolute top-[20%] right-[-10%] w-96 h-96 bg-yellow-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-70 animate-blob" style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-pink-400 rounded-full mix-blend-multiply filter blur-[80px] opacity-70 animate-blob" style="animation-delay: 4s;"></div>
+        <div class="absolute bottom-[10%] right-[20%] w-80 h-80 bg-cyan-300 rounded-full mix-blend-multiply filter blur-[80px] opacity-70 animate-blob" style="animation-delay: 6s;"></div>
+    </div>
+
+    <!-- Main Layout Container -->
+    <div class="min-h-screen p-4 lg:p-8 flex items-center justify-center">
+        <div class="w-full max-w-7xl flex flex-col lg:flex-row gap-6 lg:gap-8">
+
+            <!-- LEFT SIDE: Registration Form (Glass Card) -->
+            <div class="w-full lg:w-1/2 bg-white/70 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white/60 p-6 lg:p-10 relative overflow-hidden group">
+                
+                <!-- Decorative element inside card -->
+                <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-pink-300 to-purple-300 rounded-bl-full opacity-20 -z-10 transition-transform group-hover:scale-110 duration-500"></div>
+
+                <!-- Header -->
+                <div class="mb-8">
+                    <div class="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-wider text-white uppercase bg-gradient-to-r from-pink-500 to-orange-400 rounded-full shadow-md">
+                        ជំនាន់ទី ១ 🚀
+                    </div>
+                    <h1 class="text-3xl lg:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-pink-600 mb-3 leading-tight">
+                        ការចុះឈ្មោះសិក្ខាកាម
+                    </h1>
+                    <p class="text-slate-600 text-sm lg:text-base font-medium">សូមស្វាគមន៍មកកាន់វគ្គសិក្សារបស់យើង។ សូមបំពេញទម្រង់ខាងក្រោមដើម្បីចូលរួម!</p>
+                </div>
+
+                <!-- Form -->
+                <form id="registrationForm" class="space-y-5">
+                    
+                    <!-- Full Name -->
+                    <div>
+                        <label for="fullName" class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">ឈ្មោះពេញ</label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="ឧទាហរណ៍៖ សុខ សាន្ត"
+                            class="glass-input w-full px-4 py-3 rounded-2xl outline-none text-slate-800 placeholder-slate-400">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div>
+                        <label for="phone" class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">លេខទូរស័ព្ទ</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="០១២ ៣៤៥ ៦៧៨"
+                            class="glass-input w-full px-4 py-3 rounded-2xl outline-none text-slate-800 placeholder-slate-400">
+                    </div>
+
+                    <!-- Computer Skill Level -->
+                    <div>
+                        <label for="computerSkill" class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">កម្រិតជំនាញកុំព្យូទ័រ</label>
+                        <select id="computerSkill" name="computerSkill" required
+                            class="glass-input w-full px-4 py-3 rounded-2xl outline-none text-slate-800 appearance-none cursor-pointer">
+                            <option value="" disabled selected>សូមជ្រើសរើសកម្រិតជំនាញរបស់អ្នក...</option>
+                            <option value="ទាប">ទាប (Low)</option>
+                            <option value="មធ្យម">មធ្យម (Medium)</option>
+                            <option value="ខ្ពស់">ខ្ពស់ (High)</option>
+                        </select>
+                    </div>
+
+                    <!-- General AI Knowledge Level -->
+                    <div>
+                        <label for="aiKnowledge" class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">កម្រិតចំណេះដឹង AI ទូទៅ</label>
+                        <select id="aiKnowledge" name="aiKnowledge" required
+                            class="glass-input w-full px-4 py-3 rounded-2xl outline-none text-slate-800 appearance-none cursor-pointer">
+                            <option value="" disabled selected>សូមជ្រើសរើសបទពិសោធន៍ AI របស់អ្នក...</option>
+                            <option value="មិនធ្លាប់ប្រើ">មិនធ្លាប់ប្រើ (Never used)</option>
+                            <option value="អ្នកប្រើប្រាស់ធម្មតា">អ្នកប្រើប្រាស់ធម្មតា (Casual user)</option>
+                            <option value="អ្នកប្រើប្រាស់កម្រិតខ្ពស់">អ្នកប្រើប្រាស់កម្រិតខ្ពស់ (Power user)</option>
+                        </select>
+                    </div>
+
+                    <!-- Technology Checklist -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-3 ml-1">បញ្ជីបច្ចេកវិទ្យា (សូមជ្រើសរើសអ្វីដែលអ្នកចេះ)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Checkbox Items -->
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="ChatGPT">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">ChatGPT</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="Gemini">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">Gemini</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="Claude">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">Claude</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="GitHub">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">GitHub</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="Vercel">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">Vercel</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="Cursor AI">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">Cursor AI</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="Supabase">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">Supabase</span>
+                            </label>
+                            <label class="flex items-center p-3.5 bg-white/50 border border-white/60 rounded-2xl hover:bg-white/80 hover:shadow-md cursor-pointer transition-all duration-300 group">
+                                <input type="checkbox" name="tech" value="HTML/CSS/JS Basics">
+                                <span class="ml-3 text-sm text-slate-700 font-semibold group-hover:text-pink-600 transition-colors">HTML/CSS/JS Basics</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" 
+                        class="w-full mt-4 flex justify-center py-4 px-4 rounded-2xl shadow-[0_10px_20px_rgba(236,72,153,0.3)] text-base font-bold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 bg-[length:200%_auto] hover:bg-right hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-pink-300 transition-all duration-500">
+                        បញ្ជូនការចុះឈ្មោះ
+                    </button>
+
+                    <!-- Status Message Container -->
+                    <div id="statusMessage" class="hidden p-4 rounded-2xl text-sm font-bold text-center transition-all backdrop-blur-md"></div>
+                </form>
+            </div>
+
+            <!-- RIGHT SIDE: Real-time Analytics Dashboard (Glass Card) -->
+            <div class="w-full lg:w-1/2 bg-white/70 backdrop-blur-xl rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white/60 p-6 lg:p-10 flex flex-col relative">
+                
+                <div class="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 z-10">
+                    <div>
+                        <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-800">ស្ថិតិទិន្នន័យជាក់ស្តែង 📊</h2>
+                        <p class="text-slate-500 text-sm mt-1 font-medium">ទិន្នន័យផ្ទាល់ទាញយកពី Supabase</p>
+                    </div>
+                    <!-- Manual Refresh Button -->
+                    <button onclick="fetchDashboardData()" class="text-purple-600 hover:text-white hover:bg-purple-500 text-sm font-bold flex items-center gap-2 transition-all duration-300 bg-white/80 px-4 py-2 rounded-xl shadow-sm border border-purple-100 hover:shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        ធ្វើបច្ចុប្បន្នភាព
+                    </button>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-6 z-10">
+                    
+                    <!-- Chart 1: Technology Checklist (Bar Chart) -->
+                    <div class="bg-white/60 backdrop-blur-md p-5 rounded-3xl shadow-sm border border-white/80 flex-1 min-h-[280px] flex flex-col hover:shadow-lg transition-shadow duration-300">
+                        <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500"></span>
+                            ប្រជាប្រិយភាពបច្ចេកវិទ្យា
+                        </h3>
+                        <div class="relative flex-1 w-full h-full">
+                            <canvas id="techChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: AI Knowledge Distribution (Doughnut Chart) -->
+                    <div class="bg-white/60 backdrop-blur-md p-5 rounded-3xl shadow-sm border border-white/80 flex-1 min-h-[280px] flex flex-col hover:shadow-lg transition-shadow duration-300">
+                        <h3 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500"></span>
+                            របាយចំណេះដឹង AI
+                        </h3>
+                        <div class="relative flex-1 w-full h-full flex justify-center">
+                            <canvas id="aiChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * ------------------------------------------------------------------------
+         * 1. SUPABASE CONFIGURATION
+         * ------------------------------------------------------------------------
+         */
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        /**
+         * ------------------------------------------------------------------------
+         * 2. CHART.JS INITIALIZATION (Colorful Theme)
+         * ------------------------------------------------------------------------
+         */
+        Chart.defaults.font.family = '"Kantumruy Pro", sans-serif';
+        Chart.defaults.font.size = 13;
+        Chart.defaults.color = '#475569'; // slate-600
+
+        let techChartInstance = null;
+        let aiChartInstance = null;
+
+        const techLabels = ['ChatGPT', 'Gemini', 'Claude', 'GitHub', 'Vercel', 'Cursor AI', 'Supabase', 'HTML/CSS/JS'];
+        const aiLabels = ['មិនធ្លាប់ប្រើ', 'អ្នកប្រើប្រាស់ធម្មតា', 'អ្នកប្រើប្រាស់កម្រិតខ្ពស់'];
+
+        // Vibrant Colors for Charts
+        const rainbowColors = [
+            '#FF6B6B', // Red/Pink
+            '#4ECDC4', // Teal
+            '#45B7D1', // Light Blue
+            '#FDCB6E', // Yellow
+            '#6C5CE7', // Purple
+            '#FF8ED4', // Pink
+            '#00CEC9', // Cyan
+            '#FD79A8'  // Rose
+        ];
+
+        const doughnutColors = [
+            '#A8A29E', // Stone 400 (មិនធ្លាប់ប្រើ)
+            '#FBBF24', // Amber 400 (អ្នកប្រើប្រាស់ធម្មតា)
+            '#10B981'  // Emerald 500 (អ្នកប្រើប្រាស់កម្រិតខ្ពស់)
+        ];
+
+        function initCharts() {
+            // Initialize Tech Bar Chart
+            const ctxTech = document.getElementById('techChart').getContext('2d');
+            techChartInstance = new Chart(ctxTech, {
+                type: 'bar',
+                data: {
+                    labels: techLabels,
+                    datasets: [{
+                        label: 'ចំនួនសិក្ខាកាម',
+                        data: Array(techLabels.length).fill(0),
+                        backgroundColor: rainbowColors,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            ticks: { stepSize: 1 },
+                            grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false }
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#1e293b',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true,
+                        }
+                    }
+                }
+            });
+
+            // Initialize AI Doughnut Chart
+            const ctxAi = document.getElementById('aiChart').getContext('2d');
+            aiChartInstance = new Chart(ctxAi, {
+                type: 'doughnut',
+                data: {
+                    labels: aiLabels,
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: doughnutColors,
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#1e293b',
+                            bodyColor: '#1e293b',
+                            borderColor: '#e2e8f0',
+                            borderWidth: 1,
+                            padding: 12,
+                            usePointStyle: true,
+                        }
+                    },
+                    cutout: '70%',
+                    animation: { animateScale: true, animateRotate: true }
+                }
+            });
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 3. FETCH DATA & UPDATE DASHBOARD
+         * ------------------------------------------------------------------------
+         */
+        async function fetchDashboardData() {
+            if (SUPABASE_URL === "YOUR_SUPABASE_URL") return;
+
+            try {
+                const { data, error } = await supabaseClient.from('trainees').select('*');
+                if (error) throw error;
+
+                const techCounts = Object.fromEntries(techLabels.map(tech => [tech, 0]));
+                const aiCounts = Object.fromEntries(aiLabels.map(ai => [ai, 0]));
+
+                if (data && data.length > 0) {
+                    data.forEach(row => {
+                        if (aiCounts[row.ai_knowledge] !== undefined) {
+                            aiCounts[row.ai_knowledge]++;
+                        }
+                        if (row.tech_checklist && Array.isArray(row.tech_checklist)) {
+                            row.tech_checklist.forEach(tech => {
+                                // Handle the slight label difference for HTML/CSS/JS
+                                let techName = tech === 'HTML/CSS/JS Basics' ? 'HTML/CSS/JS' : tech;
+                                if (techCounts[techName] !== undefined) {
+                                    techCounts[techName]++;
+                                }
+                            });
+                        }
+                    });
+                }
+
+                techChartInstance.data.datasets[0].data = techLabels.map(label => techCounts[label]);
+                techChartInstance.update();
+
+                aiChartInstance.data.datasets[0].data = aiLabels.map(label => aiCounts[label]);
+                aiChartInstance.update();
+
+            } catch (err) {
+                console.error('បញ្ហាក្នុងការទាញយកទិន្នន័យ៖', err.message);
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 4. FORM SUBMISSION LOGIC
+         * ------------------------------------------------------------------------
+         */
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const form = e.target;
+            const submitBtn = document.getElementById('submitBtn');
+            const statusMsg = document.getElementById('statusMessage');
+
+            if (SUPABASE_URL === "YOUR_SUPABASE_URL") {
+                showStatus('សូមកំណត់ Supabase URL និង Key របស់អ្នកនៅក្នុងកូដជាមុនសិន។', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                កំពុងបញ្ជូន...
+            `;
+            statusMsg.classList.add('hidden');
+
+            const formData = new FormData(form);
+            const fullName = formData.get('fullName');
+            const phone = formData.get('phone');
+            const computerSkill = formData.get('computerSkill');
+            const aiKnowledge = formData.get('aiKnowledge');
+            const techChecklist = formData.getAll('tech');
+
+            try {
+                const { error } = await supabaseClient
+                    .from('trainees')
+                    .insert([{
+                        full_name: fullName,
+                        phone_number: phone,
+                        computer_skill: computerSkill,
+                        ai_knowledge: aiKnowledge,
+                        tech_checklist: techChecklist
+                    }]);
+
+                if (error) throw error;
+
+                showStatus('🎉 ការចុះឈ្មោះទទួលបានជោគជ័យ! សូមស្វាគមន៍។', 'success');
+                form.reset();
+                fetchDashboardData();
+
+            } catch (err) {
+                showStatus(`⚠️ បញ្ហា៖ ${err.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'បញ្ជូនការចុះឈ្មោះ';
+            }
+        });
+
+        function showStatus(message, type) {
+            const statusMsg = document.getElementById('statusMessage');
+            statusMsg.textContent = message;
+            statusMsg.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-700', 'border-emerald-200', 'bg-rose-100', 'text-rose-700', 'border-rose-200', 'border');
+            
+            if (type === 'success') {
+                statusMsg.classList.add('bg-emerald-100/80', 'text-emerald-700', 'border', 'border-emerald-200');
+            } else {
+                statusMsg.classList.add('bg-rose-100/80', 'text-rose-700', 'border', 'border-rose-200');
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 5. INITIALIZE APP ON LOAD
+         * ------------------------------------------------------------------------
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            fetchDashboardData();
+        });
+
+    </script>
+</body>
+</html>
